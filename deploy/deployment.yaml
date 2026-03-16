@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crashloop-remediator
+  namespace: default
+  labels:
+    app: crashloop-remediator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: crashloop-remediator
+  template:
+    metadata:
+      labels:
+        app: crashloop-remediator
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: crashloop-remediator
+      containers:
+        - name: remediator
+          image: vai147/k8s-crashloop-remediator:latest
+          args:
+            - --max-restarts=3
+            - --cooldown=2m
+            - --metrics-addr=:8080
+          ports:
+            - name: metrics
+              containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: crashloop-remediator
+  namespace: default
+spec:
+  selector:
+    app: crashloop-remediator
+  ports:
+    - name: metrics
+      port: 8080
+      targetPort: 8080
