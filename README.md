@@ -10,26 +10,26 @@ In a production Kubernetes cluster, pods stuck in `CrashLoopBackOff` require man
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│                    Kubernetes API Server                  │
+│                    Kubernetes API Server                 │
 └──────────────┬──────────────────────────┬────────────────┘
-               │ Watch (pod events)        │ Delete (remediate)
-               ▼                           │
-┌──────────────────────────┐               │
-│     Controller Loop       │───────────────┘
-│                           │
-│  1. Detect CrashLoopBackOff
-│  2. Check cooldown window  │
-│  3. Check max restarts     │
-│  4. Delete pod → kubelet   │
-│     recreates from RS/DS   │
-│  5. Record to DLQ if limit │
-│     exceeded               │
-└──────────┬────────────────┘
+               │ Watch (pod events)      │ Delete (remediate)
+               ▼                         │
+┌──────────────────────────┐             │
+│     Controller Loop      │─────────────┘
+│                          │
+│ 1. Detect CrashLoopBackOff
+│ 2. Check cooldown window │
+│ 3. Check max restarts    │
+│ 4. Delete pod → kubelet  │
+│    recreates from RS/DS  │
+│ 5. Record to DLQ if limit│
+│    exceeded              │
+└──────────┬───────────────┘
            │ metrics
            ▼
 ┌──────────────────────┐
-│  /metrics (Prometheus)│    crashloop_remediations_total
-│  /healthz             │    crashloop_dlq_total
+│ /metrics (Prometheus)│    crashloop_remediations_total
+│ /healthz             │    crashloop_dlq_total
 └──────────────────────┘    crashloop_errors_total
 ```
 
