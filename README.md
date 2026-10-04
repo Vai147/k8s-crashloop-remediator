@@ -1,6 +1,6 @@
 # K8s CrashLoop Auto Remediator
 
-A production-grade Kubernetes controller written in Go that automatically detects and remediates `CrashLoopBackOff` pods — with rate-limiting, cooldown windows, a dead-letter queue, and Prometheus metrics.
+A production-grade Kubernetes controller written in Go that automatically detects and remediates `CrashLoopBackOff` pods — with rate-limiting, cooldown windows, and Prometheus metrics.
 
 ## Problem
 
